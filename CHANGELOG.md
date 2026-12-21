@@ -13,3 +13,7 @@
 - renamed the project fasttyper → **monkeyterm** (package, `monkeyterm` command, `~/.config/monkeyterm`, `~/.cache/monkeyterm`)
 - legacy fasttyper config and data migrate automatically on first run (highscores, xp, achievements, streaks, weak spots/words, replays, daily challenge)
 - monkeytype-compatible scoring, per-category highscores, timed/words/quote/zen/daily modes, weak spots & weak words, ghost replay, fireworks, achievements, stats pages
+
+## 1.1.1 — 2026-12-21
+
+- first publication on PyPI (trusted publishing on tag push)
