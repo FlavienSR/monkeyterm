@@ -143,6 +143,7 @@ def launch(    home,
     frames=1,
     probe_language=True,
     exit_key=b"\x03",
+    use_cfg=True,
 ):
     """Run monkeyterm in a pty, feed keystrokes, return a Session.
 
@@ -150,15 +151,19 @@ def launch(    home,
     view); once all keys are sent and the app is still alive, `frames`
     snapshots spaced 0.15s apart are taken (summary / fireworks) and
     then `exit_key` is sent so the app exits cleanly instead of being
-    killed by a deadline signal mid-export.
+    killed by a deadline signal mid-export. With `use_cfg=False` the
+    default config path is exercised (no -c flag, nothing pre-created).
     """
-    if cfg_extra is None and not probe_language:
-        cfg_path = os.path.join(home, "config.json")
-        if not os.path.exists(cfg_path):
-            with open(cfg_path, "w") as f:
-                f.write("{}")
+    if use_cfg:
+        if cfg_extra is None and not probe_language:
+            cfg_path = os.path.join(home, "config.json")
+            if not os.path.exists(cfg_path):
+                with open(cfg_path, "w") as f:
+                    f.write("{}")
+        else:
+            cfg_path = write_cfg(home, cfg_extra, probe=probe_language)
     else:
-        cfg_path = write_cfg(home, cfg_extra, probe=probe_language)
+        cfg_path = None
 
     if isinstance(keys, (bytes, bytearray)):
         keys = [keys[i : i + 1] for i in range(len(keys))]
@@ -168,8 +173,9 @@ def launch(    home,
     master, slave = pty.openpty()
     fcntl.ioctl(slave, termios.TIOCSWINSZ, struct.pack("HHHH", ROWS, COLS, 0, 0))
     fcntl.fcntl(master, fcntl.F_SETFL, os.O_NONBLOCK)
+    command = [BIN] + args + ([] if cfg_path is None else ["-c", cfg_path])
     p = subprocess.Popen(
-        [BIN] + args + ["-c", cfg_path],
+        command,
         stdin=slave,
         stdout=slave,
         stderr=slave,

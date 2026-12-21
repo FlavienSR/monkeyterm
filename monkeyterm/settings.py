@@ -1,5 +1,6 @@
 import json
 import os
+import pathlib
 import sys
 
 from .tui import DOWN, ENTER, ESC, LEFT, RIGHT, UP, read_key
@@ -515,6 +516,7 @@ def run_setup(config, config_path):
         raw.pop(key, None)
     raw.update(changes)
 
+    pathlib.Path(os.path.expanduser(path)).parent.mkdir(parents=True, exist_ok=True)
     with open(path, "w") as f:
         json.dump(raw, f, indent=2, sort_keys=True)
         f.write("\n")

@@ -17,3 +17,8 @@
 ## 1.1.1 — 2026-12-21
 
 - first publication on PyPI (trusted publishing on tag push)
+
+## 1.1.2 — 2026-12-21
+
+- **fixed**: `monkeyterm -S` crashed with FileNotFoundError on a fresh machine — the setup wizard wrote the config without creating `~/.config/monkeyterm/` first
+- regression battery: first-run scenarios now exercise the default config path (no `-c`, nothing pre-created)

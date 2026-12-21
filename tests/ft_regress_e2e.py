@@ -1,10 +1,12 @@
+import json
 import os
+import shutil
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
-from ftlib import Checker, launch, setup_home, plain, read_csv_rows
+from ftlib import DOWN, ESC, RIGHT, Checker, launch, setup_home, plain, read_csv_rows
 
 c = Checker()
 check = c.check
@@ -46,6 +48,36 @@ if rows:
     row = rows[-1]
     check("w1-fast", float(row["total_seconds"]) < 1.0, f"took {row['total_seconds']}s")
     check("w1-wpm-real", float(row["wpm"]) > 30, f"wpm {row['wpm']} looks floored")
+
+
+# --- fresh machine: default config path, no -c, nothing pre-created ---------------
+home_f = setup_home("fresh_run", WORDS)
+shutil.copy(
+    os.path.join(home_f, ".cache", "monkeyterm", "probe"),
+    os.path.join(home_f, ".cache", "monkeyterm", "english"),
+)
+out = launch(home_f, ["-w", "5"], b"alpha " * 5, key_gap=0.05, max_wait=15, use_cfg=False)
+fresh_tail = [l for l in plain(out.text).splitlines() if l.strip()]
+check(
+    "fresh-run",
+    "Traceback" not in out.text and "wpm:" in out.text,
+    f"code {out.code} tail {fresh_tail[-3:]}",
+)
+check(
+    "fresh-files",
+    os.path.exists(os.path.join(home_f, ".cache", "monkeyterm", "highscores.json")),
+    "highscores not created at the default path",
+)
+
+out = launch(home_f, ["-S"], [DOWN] * 5 + [RIGHT, ESC], key_gap=0.15, max_wait=20, use_cfg=False)
+check("fresh-wizard", "Config saved" in plain(out.text), "first wizard save crashed")
+check(
+    "fresh-config-path",
+    os.path.exists(os.path.join(home_f, ".config", "monkeyterm", "config.json")),
+    "config not created at the default path",
+)
+saved_fresh = json.load(open(os.path.join(home_f, ".config", "monkeyterm", "config.json")))
+check("fresh-wizard-value", saved_fresh.get("blind_mode") is True, str(saved_fresh))
 
 
 # --- leaderboard ------------------------------------------------------------------

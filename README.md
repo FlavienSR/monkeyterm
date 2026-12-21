@@ -30,7 +30,7 @@ To install straight from GitHub instead (tracking `main`, or a pinned tag):
 
 ```sh
 pipx install git+https://github.com/FlavienSR/monkeyterm.git
-pipx install git+https://github.com/FlavienSR/monkeyterm.git@v1.1.1
+pipx install git+https://github.com/FlavienSR/monkeyterm.git@v1.1.2
 ```
 
 ## Development
