@@ -218,7 +218,7 @@ KEYBOARD_ROWS = {
 }
 KEYBOARD_LAYOUTS = tuple(KEYBOARD_ROWS)
 
-LEVEL_CODES = ("236", "22", "28", "34", "46")
+GREEN_TO_RED = ("22", "28", "70", "106", "142", "136", "166", "124")
 
 
 def letter_scores(weakspots_data, min_samples=1):
@@ -242,35 +242,34 @@ def keyboard_heatmap(weakspots_data, layout="qwerty", color=False):
     if not scores:
         return None
 
-    ordered = sorted(scores.values())
-    thresholds = (
-        [ordered[int(len(ordered) * q)] for q in (0.25, 0.5, 0.75)]
-        if len(ordered) >= 4
-        else []
-    )
+    ordered = sorted(scores, key=scores.get)
+    ranks = {letter: rank for rank, letter in enumerate(ordered)}
+    steps = len(GREEN_TO_RED) - 1
 
-    def level(letter):
-        if letter not in scores:
+    def shade(letter):
+        if letter not in ranks or len(ordered) < 2:
             return None
-        for index, threshold in enumerate(thresholds):
-            if scores[letter] <= threshold:
-                return index
-        return 3
+        return GREEN_TO_RED[round(ranks[letter] / (len(ordered) - 1) * steps)]
 
     lines = []
     for indent, row in enumerate(rows):
         cells = []
         for letter in row:
-            letter_level = level(letter)
-            if letter_level is None:
+            code = shade(letter)
+            if code is None:
                 cells.append(f" {letter} ")
             elif color:
-                cells.append(
-                    f"\033[48;5;{LEVEL_CODES[letter_level + 1]}m {letter} \033[0m"
-                )
+                cells.append(f"\033[48;5;{code};1m {letter} \033[0m")
             else:
                 cells.append(f"[{letter}]")
         lines.append(" " * indent + "  ".join(cells))
+
+    if color:
+        swatches = "".join(
+            f"\033[48;5;{code}m  \033[0m" for code in GREEN_TO_RED
+        )
+        lines.append("")
+        lines.append(f" fast {swatches} slow / error-prone")
 
     return "\n".join(lines)
 
