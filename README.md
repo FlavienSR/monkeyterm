@@ -32,6 +32,16 @@ pipx install git+https://github.com/FlavienSR/monkeyterm.git@v1.0.0
 
 Upgrade with `pipx upgrade monkeyterm`, remove with `pipx uninstall monkeyterm`. With uv: `uv tool install git+https://github.com/FlavienSR/monkeyterm.git`. Plain pip inside a virtualenv works the same way: `pip install git+https://github.com/FlavienSR/monkeyterm.git`.
 
+## Development
+
+```sh
+git config core.hooksPath .githooks   # pre-commit gate: compile + unit tests
+pip install -e . pyte                 # editable install + pty emulator
+python tests/run_battery.py           # full battery, ~10 min
+```
+
+CI runs the unit tests on Python 3.8 and 3.13 and each e2e file as its own parallel job on every push and PR.
+
 ## Features
 
 - **Word tests** — `monkeyterm -w 50 english_1k`, or just `monkeyterm french` (language alone works)

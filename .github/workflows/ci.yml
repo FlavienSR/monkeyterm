@@ -1,0 +1,50 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  unit:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        python: ["3.8", "3.13"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+      - name: Install
+        run: pip install -e . pyte
+      - name: Unit tests
+        run: |
+          python -u tests/ft_motivation_unit.py
+          python -u tests/ft_stats_unit.py
+
+  e2e:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        test:
+          - ft_regress_e2e
+          - ft_batch1_e2e
+          - ft_batch2_e2e
+          - ft_settings_e2e
+          - ft_motivation_e2e
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - name: Install
+        run: pip install -e . pyte
+      - name: E2E ${{ matrix.test }}
+        run: python -u tests/${{ matrix.test }}.py
+        env:
+          TERM: xterm-256color

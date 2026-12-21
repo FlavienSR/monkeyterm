@@ -1,0 +1,13 @@
+{
+  "blind_mode": true,
+  "cursor_style": "block",
+  "expert": true,
+  "ghost": true,
+  "keyboard_layout": "azerty",
+  "master": false,
+  "no_cursor": true,
+  "nospace": true,
+  "theme": "nord",
+  "weak_spots": true,
+  "weak_words": true
+}

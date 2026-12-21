@@ -1,0 +1,23 @@
+#!/bin/sh
+# Fast gate before every commit: syntax + unit tests (~2s).
+# The full pty battery runs in CI. Enable with:
+#   git config core.hooksPath .githooks
+set -e
+cd "$(git rev-parse --show-toplevel)"
+
+if [ -n "$PYTHON" ]; then
+    PY="$PYTHON"
+elif [ -x "$HOME/.local/pipx/venvs/monkeyterm/bin/python" ]; then
+    PY="$HOME/.local/pipx/venvs/monkeyterm/bin/python"
+else
+    PY=python3
+fi
+
+echo "pre-commit: compile check..."
+"$PY" -m py_compile monkeyterm/*.py tests/*.py
+
+echo "pre-commit: unit tests..."
+"$PY" -u tests/ft_motivation_unit.py > /dev/null
+"$PY" -u tests/ft_stats_unit.py > /dev/null
+
+echo "pre-commit: OK"
