@@ -200,8 +200,9 @@ def build_stats_pages(
     today = today or date.today()
 
     if official:
+        best_value = float(official[1]["wpm"])
         best_part = (
-            f"{_dim('best wpm:', color)} {_green(f'{float(official[1]['wpm']):.1f}', color)} "
+            f"{_dim('best wpm:', color)} {_green(f'{best_value:.1f}', color)} "
             f"{_dim(f'({official[0]})', color)}"
         )
     else:
