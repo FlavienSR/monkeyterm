@@ -21,16 +21,17 @@ Monkeyterm stays deliberately minimal and adds what matters in practice:
 Needs Python 3.8+ and a terminal. The simplest way is [pipx](https://pipx.pypa.io) (or [uv](https://docs.astral.sh/uv/)) — it installs the app in its own isolated environment, no venv juggling:
 
 ```sh
-pipx install git+https://github.com/FlavienSR/monkeyterm.git
+pipx install monkeyterm
 ```
 
-To pin a release instead of tracking `main`:
+Upgrade with `pipx upgrade monkeyterm`, remove with `pipx uninstall monkeyterm`. With uv: `uv tool install monkeyterm`. Plain pip inside a virtualenv works the same way: `pip install monkeyterm`.
+
+To install straight from GitHub instead (tracking `main`, or a pinned tag):
 
 ```sh
-pipx install git+https://github.com/FlavienSR/monkeyterm.git@v1.1.0
+pipx install git+https://github.com/FlavienSR/monkeyterm.git
+pipx install git+https://github.com/FlavienSR/monkeyterm.git@v1.1.1
 ```
-
-Upgrade with `pipx upgrade monkeyterm`, remove with `pipx uninstall monkeyterm`. With uv: `uv tool install git+https://github.com/FlavienSR/monkeyterm.git`. Plain pip inside a virtualenv works the same way: `pip install git+https://github.com/FlavienSR/monkeyterm.git`.
 
 ## Development
 
