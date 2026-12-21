@@ -57,14 +57,15 @@ if rows:
 home_q = setup_home("quotes", WORDS)
 write_quotes(
     home_q,
-    [
-        {"text": "one two three four five", "length": 5, "id": 1},
-        {"text": "six seven eight nine ten eleven twelve", "length": 8, "id": 2},
-    ],
+    [{"text": "one two three four five", "length": 5, "id": 1}],
 )
 out = launch(home_q, ["-q", "short"], b"one two three four five ", key_gap=0.1, max_wait=15)
 rows = read_csv_rows(home_q)
-check("quote-row", len(rows) == 1, f"rows: {len(rows)}")
+check(
+    "quote-row",
+    len(rows) == 1,
+    f"rows: {len(rows)} code: {out.code} tail: {plain(out.raw.decode(errors='replace')).strip().splitlines()[-3:]}",
+)
 if rows:
     check("quote-mode", rows[-1]["mode"] == "quote", rows[-1]["mode"])
 

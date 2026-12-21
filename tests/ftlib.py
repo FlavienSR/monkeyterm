@@ -131,8 +131,7 @@ class Session:
         return self.text
 
 
-def launch(
-    home,
+def launch(    home,
     args,
     keys,
     cfg_extra=None,
@@ -143,12 +142,15 @@ def launch(
     mid_at=None,
     frames=1,
     probe_language=True,
+    exit_key=b"\x03",
 ):
     """Run monkeyterm in a pty, feed keystrokes, return a Session.
 
     Snapshots: `mid_at` takes one after that many keystrokes (typing
     view); once all keys are sent and the app is still alive, `frames`
-    snapshots spaced 0.15s apart are taken (summary / fireworks).
+    snapshots spaced 0.15s apart are taken (summary / fireworks) and
+    then `exit_key` is sent so the app exits cleanly instead of being
+    killed by a deadline signal mid-export.
     """
     if cfg_extra is None and not probe_language:
         cfg_path = os.path.join(home, "config.json")
@@ -182,6 +184,7 @@ def launch(
     frames_out = []
     next_key = time.time() + 0.5
     deadline = time.time() + max_wait
+    last_exit = None
 
     def snapshot(delay):
         time.sleep(delay)
@@ -222,6 +225,25 @@ def launch(
             ):
                 for index in range(frames):
                     frames_out.append(snapshot(mid_settle if index == 0 else 0.15))
+                if exit_key and p.poll() is None:
+                    try:
+                        os.write(master, exit_key)
+                        last_exit = time.time()
+                    except OSError:
+                        pass
+
+            if (
+                frames_out
+                and exit_key
+                and p.poll() is None
+                and last_exit is not None
+                and time.time() - last_exit > 0.5
+            ):
+                try:
+                    os.write(master, exit_key)
+                    last_exit = time.time()
+                except OSError:
+                    pass
 
             if p.poll() is not None and not r:
                 break

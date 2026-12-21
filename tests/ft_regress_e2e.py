@@ -17,7 +17,7 @@ def visible_words(session):
 
 # --- read ahead: config file vs CLI flag must both mask upcoming words ----------
 home_base = setup_home("ra_base", WORDS)
-base = launch(home_base, ["-w", "25"], b"alpha " * 6 + b"\x1b", key_gap=0.08, max_wait=20, frames=1)
+base = launch(home_base, ["-w", "25"], b"alpha " * 6 + b"\x1b", key_gap=0.08, max_wait=20, mid_at=10)
 check("ra-baseline-visible", visible_words(base) >= 20, "baseline should show upcoming words")
 
 home_cfg = setup_home("ra_cfg", WORDS)
@@ -28,12 +28,12 @@ masked_cfg = launch(
     cfg_extra={"read_ahead": "hard"},
     key_gap=0.08,
     max_wait=20,
-    frames=1,
+    mid_at=10,
 )
 check("ra-config", visible_words(masked_cfg) < visible_words(base), "config read_ahead did not mask")
 
 home_cli = setup_home("ra_cli", WORDS)
-masked_cli = launch(home_cli, ["-w", "25", "-ra", "hard"], b"alpha " * 6 + b"\x1b", key_gap=0.08, max_wait=20, frames=1)
+masked_cli = launch(home_cli, ["-w", "25", "-ra", "hard"], b"alpha " * 6 + b"\x1b", key_gap=0.08, max_wait=20, mid_at=10)
 check("ra-cli", visible_words(masked_cli) < visible_words(base), "CLI -ra did not mask")
 
 
