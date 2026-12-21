@@ -298,4 +298,6 @@ Issues and PRs are welcome on [FlavienSR/monkeyterm](https://github.com/FlavienS
 
 Monkeyterm is based on [fasttyper](https://github.com/ickyicky/fasttyper) by [Piotr Domanski](https://github.com/ickyicky) — the base architecture is his. Word lists come from [Monkeytype](https://github.com/Miodec/monkeytype). Score algorithms ported from Monkeytype's source.
 
+Monkeyterm is an independent project, not affiliated with, sponsored or endorsed by Monkeytype.
+
 Licensed under the [GNU GPL v3](LICENSE), like the original project.
