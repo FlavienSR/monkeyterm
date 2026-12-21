@@ -27,7 +27,7 @@ pipx install git+https://github.com/FlavienSR/monkeyterm.git
 To pin a release instead of tracking `main`:
 
 ```sh
-pipx install git+https://github.com/FlavienSR/monkeyterm.git@v1.0.0
+pipx install git+https://github.com/FlavienSR/monkeyterm.git@v1.1.0
 ```
 
 Upgrade with `pipx upgrade monkeyterm`, remove with `pipx uninstall monkeyterm`. With uv: `uv tool install git+https://github.com/FlavienSR/monkeyterm.git`. Plain pip inside a virtualenv works the same way: `pip install git+https://github.com/FlavienSR/monkeyterm.git`.
