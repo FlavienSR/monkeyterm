@@ -342,6 +342,8 @@ def run_stats_browser(pages, color=True):
 def _curve_lines(rows, today, color, days=30, height=9):
     per_day = {}
     for row in rows:
+        if not motivation.is_official_row(row):
+            continue
         day = (row.get("start_dtime") or "")[:10]
         try:
             per_day.setdefault(day, []).append(float(row["wpm"]))

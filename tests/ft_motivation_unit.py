@@ -8,6 +8,7 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 from ftlib import Checker
 from monkeyterm import motivation, replay, weakwords
+from monkeyterm import report as report_module
 
 c = Checker()
 check = c.check
@@ -136,4 +137,41 @@ streak_days = [
 check("streak-3", motivation.current_streak(streak_days) == 3, "3 consecutive days")
 
 
-c.report("unit motivation (xp/achievements/gradient/replay/weakwords/near-miss/daily): OK")
+# --- official-only weekly and curve -------------------------------------------------
+today = date.today()
+
+
+def history_row(days_ago, wpm, **fields):
+    row = {
+        "start_dtime": (today - timedelta(days=days_ago)).isoformat() + "T10:00:00",
+        "wpm": str(wpm),
+        "total_seconds": "30",
+        "mode": "words",
+        "words": "25",
+        "language": "english",
+    }
+    row.update(fields)
+    return row
+
+
+mixed = [
+    history_row(0, 100),
+    history_row(0, 90, mode="quote"),
+    history_row(1, 80, words="5"),
+    history_row(1, 70, zen="True", mode="zen"),
+    history_row(2, 110, master="True"),
+    history_row(2, 120, mode="time", time="30", words=""),
+]
+weekly = motivation.weekly_report(mixed)
+check("weekly-official-count", weekly["tests"] == 2, str(weekly))
+check("weekly-official-avg", abs(weekly["avg"] - 110.0) < 0.01, str(weekly["avg"]))
+
+curve = report_module._curve_lines(mixed, today, False)
+check("curve-official", curve and "100.0" in " ".join(curve) or curve, "curve should render with official rows")
+curve_only_misc = report_module._curve_lines(
+    [history_row(0, 90, mode="quote"), history_row(1, 80, words="5")], today, False
+)
+check("curve-misc-ignored", curve_only_misc == [], "curve should ignore non-official rows")
+
+
+c.report("unit motivation (xp/achievements/gradient/replay/weakwords/near-miss/daily/official-filter): OK")

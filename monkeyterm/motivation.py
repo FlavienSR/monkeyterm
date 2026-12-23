@@ -116,18 +116,23 @@ def record_daily(progress, day, wpm, accuracy):
     return daily[key]
 
 
-def official_rows(rows, language=None):
+def is_official_row(row, language=None):
     from .highscores import categorize, row_category_key
 
+    key = row_category_key(row)
+    return bool(key) and categorize(key, language) in ("time", "words")
+
+
+def official_rows(rows, language=None):
     official = []
 
     for row in rows:
-        key = row_category_key(row)
-        if key and categorize(key, language) in ("time", "words"):
-            try:
-                official.append((row.get("start_dtime") or "", float(row.get("wpm") or 0)))
-            except ValueError:
-                continue
+        if not is_official_row(row, language):
+            continue
+        try:
+            official.append((row.get("start_dtime") or "", float(row.get("wpm") or 0)))
+        except ValueError:
+            continue
 
     return official
 
@@ -169,6 +174,8 @@ def weekly_report(rows, today=None):
     buckets = {"this": [], "prev": []}
 
     for row in rows:
+        if not is_official_row(row):
+            continue
         raw = row.get("start_dtime") or ""
         try:
             day = date.fromisoformat(raw[:10])
